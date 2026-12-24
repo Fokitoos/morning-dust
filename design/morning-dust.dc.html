@@ -862,9 +862,40 @@ textarea.input { min-height: 90px; resize: vertical; }
                 </sc-if>
               </div>
               <sc-if value="{{ rIsScaled }}" hint-placeholder-val="{{ false }}"><div style="font-size: 12px; opacity: 0.55; margin-top: -4px;">{{ rScaleNote }}</div></sc-if>
-              <ul style="margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 7px; font-size: 14px;">
-                <sc-for list="{{ rIngrView }}" as="i" hint-placeholder-count="5"><li style="{{ i.style }}">{{ i.t }}</li></sc-for>
-              </ul>
+              <div role="list" style="display: flex; flex-direction: column; gap: 1px; margin: 0 -6px;">
+                <sc-for list="{{ rIngrView }}" as="i" hint-placeholder-count="5">
+                  <sc-if value="{{ i.isHead }}" hint-placeholder-val="{{ false }}">
+                    <div style="font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.55; padding: 12px 6px 4px;">{{ i.t }}</div>
+                  </sc-if>
+                  <sc-if value="{{ i.isItem }}" hint-placeholder-val="{{ true }}">
+                    <button type="button" role="listitem" sc-camel-on-click="{{ i.toggle }}" aria-pressed="{{ i.pressed }}" style="display: flex; align-items: center; gap: 11px; width: 100%; padding: 7px 6px; border: none; background: transparent; border-radius: var(--radius-md); cursor: pointer; text-align: left; font: inherit; color: inherit; font-size: 14px; line-height: 1.35;" style-hover="background: var(--color-accent-100);">
+                      <sc-if value="{{ i.checked }}" hint-placeholder-val="{{ false }}"><span style="width: 22px; height: 22px; border-radius: 999px; background: var(--color-accent-2); color: var(--color-bg); display: inline-flex; align-items: center; justify-content: center; flex: none;"><svg width="13" height="13" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"></path></svg></span></sc-if>
+                      <sc-if value="{{ i.unchecked }}" hint-placeholder-val="{{ true }}"><span style="width: 22px; height: 22px; border-radius: 999px; border: 2px solid var(--color-neutral-300); box-sizing: border-box; flex: none;"></span></sc-if>
+                      <span style="{{ i.style }}">{{ i.t }}</span>
+                    </button>
+                  </sc-if>
+                </sc-for>
+              </div>
+              <sc-if value="{{ ingrHasItems }}" hint-placeholder-val="{{ true }}">
+                <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap; border-top: 1px solid var(--color-divider); padding-top: var(--space-2); margin-top: 2px;">
+                  <span style="font-size: 12.5px; opacity: 0.6; margin-right: auto;"><span class="num" data-flow="{{ ingrChecked }}"></span> of {{ ingrTotal }} checked</span>
+                  <sc-if value="{{ ingrHasChecked }}" hint-placeholder-val="{{ true }}">
+                    <button type="button" class="btn btn-ghost" sc-camel-on-click="{{ uncheckAll }}" style="padding: 6px 12px; font-size: 13px;"><svg width="13" height="13" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path><path d="M3 3v5h5"></path></svg>Uncheck all</button>
+                  </sc-if>
+                  <sc-if value="{{ ingrCanAdd }}" hint-placeholder-val="{{ true }}">
+                    <button type="button" class="btn btn-secondary" sc-camel-on-click="{{ addUnchecked }}" style="flex: 1 1 100%; justify-content: center; padding: 8px 12px; font-size: 13.5px;"><svg width="14" height="14" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="21" r="1"></circle><circle cx="19" cy="21" r="1"></circle><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"></path></svg>{{ addUncheckedLabel }}</button>
+                  </sc-if>
+                  <sc-if value="{{ ingrAllChecked }}" hint-placeholder-val="{{ false }}">
+                    <span class="tag tag-accent-2">Everything's here</span>
+                  </sc-if>
+                </div>
+                <sc-if value="{{ hasGrocNotice }}" hint-placeholder-val="{{ false }}">
+                  <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap; background: var(--color-accent-100); border-radius: var(--radius-md); padding: 8px 10px; font-size: 13px; color: var(--color-accent-900);">
+                    <span style="flex: 1; min-width: 0;">{{ grocNotice }}</span>
+                    <button type="button" class="btn btn-ghost" sc-camel-on-click="{{ goGroceries }}" style="padding: 4px 8px; font-size: 13px;">Open groceries<svg width="13" height="13" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg></button>
+                  </div>
+                </sc-if>
+              </sc-if>
             </div>
             <div class="card elev-sm" style="gap: var(--space-2);">
               <div style="display: flex; align-items: center; gap: var(--space-2);">
@@ -921,15 +952,8 @@ textarea.input { min-height: 90px; resize: vertical; }
                 <p class="card-body" style="color: var(--color-accent-2-900); white-space: pre-wrap;">{{ rNotesView }}</p>
               </div>
             </sc-if>
-            <sc-if value="{{ hasGrocNotice }}" hint-placeholder-val="{{ false }}">
-              <div class="card" style="background: var(--color-accent-100); gap: 6px;">
-                <p class="card-body" style="color: var(--color-accent-900);">{{ grocNotice }}</p>
-                <div><button type="button" class="btn btn-ghost" sc-camel-on-click="{{ goGroceries }}">Open groceries<svg width="14" height="14" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg></button></div>
-              </div>
-            </sc-if>
             <div style="display: flex; gap: 8px; flex-wrap: wrap;">
               <sc-if value="{{ rHasSteps }}" hint-placeholder-val="{{ true }}"><button type="button" class="btn btn-primary" sc-camel-on-click="{{ startCooking }}"><svg width="14" height="14" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round"><path d="M8 5v14l11-7z"></path></svg>Start cooking</button></sc-if>
-              <button type="button" class="btn btn-secondary" sc-camel-on-click="{{ addToGroceries }}"><svg width="14" height="14" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="21" r="1"></circle><circle cx="19" cy="21" r="1"></circle><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"></path></svg>{{ grocButtonLabel }}</button>
               <button type="button" class="btn btn-secondary" sc-camel-on-click="{{ editRecipe }}">Edit recipe</button>
               <button type="button" class="btn btn-ghost" sc-camel-on-click="{{ deleteRecipe }}">Delete</button>
             </div>
@@ -1048,6 +1072,7 @@ class Component extends DCLogic {
       pizzaCalc: false, pz: { count: 2, hMin: 8, hMax: 24, yeast: 'dry' }, pizzaResult: null, pizzaFailed: false,
       recipeImport: false, importBusy: false, importSlow: false, importError: '', importNotice: '',
       rServ: null, rScaled: null, nutBusy: null, nutError: null, grocBusy: null, grocNotice: null,
+      ingrChecks: Component.loadIngrChecks(),
       cook: null, cookTimers: [], cookNow: 0, wakeLocked: false,
       events: data.events || [], todos: data.todos || [], recipes: data.recipes || [], notes: data.notes || [], weights: data.weights || [],
       weather: Component.validWeather(data.weather), commute: data.commute || null, feedStatus: '',
@@ -1386,14 +1411,28 @@ class Component extends DCLogic {
       });
     } catch (e) {}
   }
+  /** Ingredient checklist ticks, per recipe id -> list of line positions.
+      Kept on this screen only (localStorage), like a pencil mark on the card. */
+  static loadIngrChecks() {
+    try { const v = JSON.parse(localStorage.getItem('morning-dust-ingr-checks-v1')); return (v && typeof v === 'object') ? v : {}; } catch (e) { return {}; }
+  }
+  setIngrChecks(id, list) {
+    const next = Object.assign({}, this.state.ingrChecks);
+    if (list.length) next[id] = list; else delete next[id];
+    this.state.ingrChecks = next;  // visible at once to a rapid second tap
+    this.setState({ ingrChecks: next });
+    try { localStorage.setItem('morning-dust-ingr-checks-v1', JSON.stringify(next)); } catch (e) {}
+  }
   /** Put a recipe's ingredient lines (at the chosen serving count) on the
       groceries list. Several recipes stack; identical open lines are skipped. */
-  addRecipeToGroceries(id, servings) {
+  addRecipeToGroceries(id, servings, indices) {
     if (this.state.grocBusy === id) return;
     this.setState({ grocBusy: id, grocNotice: null });
+    const body = servings ? { servings } : {};
+    if (indices) body.indices = indices;
     return fetch(this.base() + '/api/recipes/' + id + '/groceries', {
       method: 'POST', headers: { 'Content-Type': 'application/json' }, cache: 'no-store',
-      body: JSON.stringify(servings ? { servings } : {}),
+      body: JSON.stringify(body),
     })
       .then(r => r.json().catch(() => ({})).then(d => ({ ok: r.ok, status: r.status, d })))
       .then(({ ok, status, d }) => {
@@ -1730,9 +1769,27 @@ class Component extends DCLogic {
     const baseServings = openR ? (parseInt((openR.servings || '').match(/\d+/) || '', 10) || null) : null;
     const rServings = (openR && s.rServ && s.rServ.id === openR.id) ? s.rServ.n : baseServings;
     const scaled = (openR && s.rScaled && s.rScaled.id === openR.id && s.rScaled.n === rServings && rServings !== baseServings) ? s.rScaled.data : null;
-    const rIngrView = !openR ? [] : scaled
-      ? scaled.ingredients.map(i => ({ t: i.text, style: i.scaled ? '' : 'opacity: 0.6;' }))
-      : (openR.ingredients || []).map(t => ({ t, style: '' }));
+    const ingrLines = !openR ? [] : scaled
+      ? scaled.ingredients.map(i => ({ t: i.text, dim: !i.scaled }))
+      : (openR.ingredients || []).map(t => ({ t, dim: false }));
+    const isDivider = (t) => /^\s*[—–-]{1,3}\s*[^—–-].*?\s*[—–-]{1,3}\s*$/.test(t);
+    const checkedSet = new Set((openR && s.ingrChecks[openR.id]) || []);
+    const toggleIngr = (idx) => () => {
+      const next = new Set(this.state.ingrChecks[openR.id] || []);
+      if (next.has(idx)) next.delete(idx); else next.add(idx);
+      this.setIngrChecks(openR.id, [...next].sort((a, b) => a - b));
+    };
+    const rIngrView = ingrLines.map((l, idx) => {
+      if (isDivider(l.t)) return { isHead: true, isItem: false, t: l.t.replace(/^\s*[—–-]+\s*|\s*[—–-]+\s*$/g, '') };
+      const on = checkedSet.has(idx);
+      return {
+        isHead: false, isItem: true, t: l.t, checked: on, unchecked: !on, pressed: on ? 'true' : 'false', toggle: toggleIngr(idx),
+        style: 'flex: 1; min-width: 0; transition: opacity .15s;' + (on ? ' opacity: 0.45; text-decoration: line-through;' : (l.dim ? ' opacity: 0.6;' : '')),
+      };
+    });
+    const ingrItemIdx = ingrLines.map((l, idx) => isDivider(l.t) ? -1 : idx).filter(i => i >= 0);
+    const ingrUnchecked = ingrItemIdx.filter(i => !checkedSet.has(i));
+    const ingrCheckedN = ingrItemIdx.length - ingrUnchecked.length;
     const setServings = (n) => { if (openR && baseServings) this.fetchScaled(openR.id, Math.min(100, Math.max(1, n))); };
     const nut = openR ? openR.nutrition : null;
     const nutBusy = !!(openR && s.nutBusy === openR.id);
@@ -2042,12 +2099,15 @@ class Component extends DCLogic {
       newRecipe: () => this.setState({ editing: true, recipeId: null, draft: null, photoDraft: null, importNotice: '' }),
       rTitleView: openR ? openR.title : '', rTagsView: openR ? (openR.tags || []).map(t => ({ name: t })) : [],
       rMetaView: openR ? (rMeta(openR) || '') : '',
-      rIngrView, rStepsView: openR ? (openR.steps || []).map(t => ({ t })) : [],
+      rIngrView, ingrHasItems: ingrItemIdx.length > 0, ingrTotal: ingrItemIdx.length, ingrChecked: ingrCheckedN,
+      ingrHasChecked: ingrCheckedN > 0, ingrCanAdd: ingrUnchecked.length > 0, ingrAllChecked: ingrItemIdx.length > 0 && !ingrUnchecked.length,
+      uncheckAll: () => { if (openR) this.setIngrChecks(openR.id, []); },
+      addUnchecked: () => { if (openR && ingrUnchecked.length) this.addRecipeToGroceries(openR.id, rServings, ingrUnchecked); },
+      addUncheckedLabel: (openR && s.grocBusy === openR.id) ? 'Adding…' : (ingrCheckedN ? 'Add ' + ingrUnchecked.length + ' unchecked to groceries' : 'Add all to groceries'),
+      rStepsView: openR ? (openR.steps || []).map(t => ({ t })) : [],
       rHasNotes: !!(openR && openR.notes), rNotesView: openR ? openR.notes : '',
       rHasPhoto: !!(openR && openR.photo), rPhotoView: openR ? (openR.photo || '') : '',
       closeRecipe: () => this.setState({ recipeId: null, importNotice: '', grocNotice: null }),
-      addToGroceries: () => { if (openR) this.addRecipeToGroceries(openR.id, rServings); },
-      grocButtonLabel: (openR && s.grocBusy === openR.id) ? 'Adding…' : (rServings && rServings !== baseServings ? 'Add to groceries (' + rServings + ' servings)' : 'Add to groceries'),
       hasGrocNotice: !!(openR && s.grocNotice && s.grocNotice.id === openR.id), grocNotice: (openR && s.grocNotice && s.grocNotice.id === openR.id) ? s.grocNotice.text : '',
       rCanScale: !!baseServings, rServings: rServings || '',
       rServMinus: () => setServings((rServings || 1) - 1), rServPlus: () => setServings((rServings || 1) + 1),

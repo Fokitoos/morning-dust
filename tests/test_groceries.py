@@ -100,3 +100,29 @@ def test_clear_done_leaves_the_todo_list_alone(client):
 def test_recipe_without_ingredients_is_422(client):
     rid = client.post("/api/recipes", json={"title": "Empty"}).json()["id"]
     assert client.post(f"/api/recipes/{rid}/groceries").status_code == 422
+
+
+def test_recipe_to_groceries_adds_only_the_given_indices(client):
+    rid = client.post("/api/recipes", json=RECIPE).json()["id"]
+    body = client.post(f"/api/recipes/{rid}/groceries", json={"indices": [2, 0, 0, 99]}).json()
+    assert [t["text"] for t in body["added"]] == ["1 kg spinach", "Salt"]
+
+
+def test_indices_follow_the_scaled_lines(client):
+    rid = client.post("/api/recipes", json=RECIPE).json()["id"]
+    body = client.post(f"/api/recipes/{rid}/groceries", json={"servings": 6, "indices": [1]}).json()
+    assert [t["text"] for t in body["added"]] == ["¾ cup olive oil"]
+
+
+def test_empty_selection_is_refused(client):
+    rid = client.post("/api/recipes", json=RECIPE).json()["id"]
+    resp = client.post(f"/api/recipes/{rid}/groceries", json={"indices": []})
+    assert resp.status_code == 422 and resp.json()["detail"] == "No ingredients selected"
+    assert _groceries(client) == []
+
+
+def test_section_dividers_never_reach_the_groceries_list(client):
+    recipe = dict(RECIPE, ingredients=["— DOUGH —", "300 g flour", "-- SAUCE --", "Salt"])
+    rid = client.post("/api/recipes", json=recipe).json()["id"]
+    body = client.post(f"/api/recipes/{rid}/groceries").json()
+    assert [t["text"] for t in body["added"]] == ["300 g flour", "Salt"]
