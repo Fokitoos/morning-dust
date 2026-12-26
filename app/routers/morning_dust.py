@@ -1,6 +1,7 @@
 """morning-dust dashboard API: one merged todo list, writable calendar events on top
 of the read-only ICS feeds, recipes, notes and the weight log."""
 
+import re
 from datetime import date, timedelta
 
 from fastapi import APIRouter, Depends, HTTPException, Query
@@ -198,6 +199,18 @@ def cook_mode(
 
 class GroceriesFromRecipe(BaseModel):
     servings: int | None = Field(default=None, ge=1, le=100)
+    # Positions in the recipe's ingredient list to add (the recipe page's
+    # "add unchecked" button). None = every line.
+    indices: list[int] | None = Field(default=None, max_length=500)
+
+
+# Plain divider lines such as "— SEITAN DOUGH —" group a recipe's
+# ingredients; they're headings, never something to buy.
+_DIVIDER = re.compile(r"^\s*[—–-]{1,3}\s*[^—–-].*?\s*[—–-]{1,3}\s*$")
+
+
+def is_ingredient_divider(line: str) -> bool:
+    return bool(_DIVIDER.match(line))
 
 
 @recipes.post("/{recipe_id}/groceries", response_model=GroceriesAddResult, status_code=201)
@@ -217,8 +230,14 @@ def recipe_to_groceries(
         base = parse_servings(recipe.servings)
         if base and base != payload.servings:
             lines = [i.text for i in scale_ingredients(lines, base, payload.servings).ingredients]
+    picked = range(len(lines))
+    if payload and payload.indices is not None:
+        picked = sorted({i for i in payload.indices if 0 <= i < len(lines)})
+    lines = [lines[i] for i in picked if not is_ingredient_divider(lines[i])]
     if not lines:
-        raise HTTPException(status_code=422, detail="This recipe has no ingredients")
+        detail = ("No ingredients selected" if payload and payload.indices is not None
+                  else "This recipe has no ingredients")
+        raise HTTPException(status_code=422, detail=detail)
     return todo_store.add_groceries(lines, recipe.title)
 
 
